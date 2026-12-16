@@ -32,8 +32,19 @@ def read(*parts):
         return f.read().strip()
 
 
+def newest(name):
+    """The newest downloaded version of a package. The .NET runtime pack's version follows the SDK used."""
+    folder = os.path.join(NUGET, name)
+    versions = [v for v in os.listdir(folder) if v[:1].isdigit()]
+    key = lambda v: [int(p) if p.isdigit() else -1 for p in v.split("-")[0].split(".")]
+    return max(versions, key=key)
+
+
 def pkg(name, version, *file):
     return read(NUGET, name, version, *file)
+
+
+RUNTIME = newest("microsoft.netcore.app.runtime.win-x64")
 
 
 SECTIONS = [
@@ -48,10 +59,10 @@ SECTIONS = [
      pkg("microsoft.web.webview2", "1.0.4402.50", "NOTICE.txt")),
     ("Microsoft.Extensions.Logging.Abstractions and DependencyInjection.Abstractions (used by SSH.NET)",
      pkg("microsoft.extensions.logging.abstractions", "8.0.3", "LICENSE.TXT")),
-    (".NET 10 runtime and Windows Desktop (WPF) runtime, included in the self-contained .exe",
-     pkg("microsoft.netcore.app.runtime.win-x64", "10.0.16", "LICENSE.TXT") + "\n\n" +
+    (f".NET runtime {RUNTIME} and Windows Desktop (WPF) runtime, included in the self-contained .exe",
+     pkg("microsoft.netcore.app.runtime.win-x64", RUNTIME, "LICENSE.TXT") + "\n\n" +
      "The .NET runtime includes third-party components under the following notices:\n\n" +
-     pkg("microsoft.netcore.app.runtime.win-x64", "10.0.16", "THIRD-PARTY-NOTICES.TXT")),
+     pkg("microsoft.netcore.app.runtime.win-x64", RUNTIME, "THIRD-PARTY-NOTICES.TXT")),
 ]
 
 

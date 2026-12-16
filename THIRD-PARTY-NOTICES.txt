@@ -224,7 +224,7 @@ SOFTWARE.
 
 
 ==============================================================================
-.NET 10 runtime and Windows Desktop (WPF) runtime, included in the self-contained .exe
+.NET runtime 10.0.16 and Windows Desktop (WPF) runtime, included in the self-contained .exe
 ==============================================================================
 
 The MIT License (MIT)

@@ -20,13 +20,13 @@ jobs:
     outputs:
       artifact-id: ${{ steps.upload.outputs.artifact-id }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.x'
 
@@ -43,7 +43,7 @@ jobs:
 
       - name: Keep the unsigned build
         id: upload
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ShellDeck-unsigned
           path: publish/ShellDeck.exe
@@ -57,7 +57,7 @@ jobs:
       contents: write   # to create the GitHub release
       actions: read     # lets SignPath fetch the build artifact
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Set these in the repository's Settings -> Secrets and variables -> Actions once SignPath approves the
       # project: secret SIGNPATH_API_TOKEN; variables SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG,
@@ -65,7 +65,7 @@ jobs:
       # version of this action and its inputs.
       - name: Sign with SignPath
         if: vars.SIGNPATH_ORGANIZATION_ID != ''
-        uses: signpath/github-action-submit-signing-request@v1
+        uses: signpath/github-action-submit-signing-request@v2
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
@@ -78,7 +78,7 @@ jobs:
 
       - name: Use the unsigned build (SignPath not set up yet)
         if: vars.SIGNPATH_ORGANIZATION_ID == ''
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: ShellDeck-unsigned
           path: signed
