@@ -6,7 +6,42 @@ with an [xterm.js](https://xtermjs.org) terminal hosted in WebView2.
 
 Open source under the [MIT licence](LICENSE). Developed by Ranjith A V.
 
-## Status: version 1.0.0, all 7 steps done
+![ShellDeck: saved sessions in folders, and a terminal where a saved health-check script ran after connecting](docs/screenshots/terminal-dark.png)
+
+## Features
+
+- **Tabs**: one connection per tab, automatic reconnect, keyboard shortcuts.
+- **Saved sessions** in folders, with search, and reusable credentials and private keys, all kept in an
+  encrypted vault (your Windows account or a master password).
+- **Scripts** that type commands for you after connecting, or whenever you pick them; a **command palette**
+  (Ctrl+Shift+P) to find and run them, or send a command to every open terminal.
+- **SFTP and SCP** file browser: two panes, drag and drop, a transfer queue, and editing server files in place.
+- **Windows Search** and taskbar jump list find saved sessions.
+- **Light and dark themes**, eight terminal colour schemes, your choice of font.
+- **Portable**: one `.exe`, nothing to install; keep it on a USB stick with its `data` folder.
+- **Private**: no telemetry, accounts or update checks. It connects only to your servers.
+
+| File browser | Command palette | Light theme |
+|---|---|---|
+| ![Two-pane SFTP file browser](docs/screenshots/files.png) | ![Command palette finding a saved script](docs/screenshots/palette.png) | ![Light theme](docs/screenshots/terminal-light.png) |
+
+## Download
+
+Get the latest version from [**Releases**](https://github.com/ranjithavav/ShellDeck/releases/latest):
+
+- `ShellDeck-<version>-portable.zip`: unzip anywhere and run `ShellDeck.exe`. Sessions are kept in the
+  `data` folder next to it, so the whole folder can travel on a USB stick.
+- `ShellDeck.exe`: the program on its own; sessions are kept in `%APPDATA%\ShellDeck`.
+
+Needs 64-bit Windows 10 or 11. Terminals use the Microsoft Edge WebView2 Runtime, which Windows 11 and
+most Windows 10 PCs already have. `SHA256SUMS.txt` lists checksums to verify a download
+(`Get-FileHash ShellDeck.exe`).
+
+Releases aren't code-signed yet (signing through SignPath Foundation is planned), so Windows SmartScreen may
+warn that the publisher is unknown: choose **More info → Run anyway**. To update, close ShellDeck and replace
+`ShellDeck.exe` with the new one; your sessions and settings are kept.
+
+## How it was built
 
 - [x] **1. Basic terminal**: connect with a password or private key, full xterm terminal, host key checks
 - [x] **2. Saved sessions and credentials**: sidebar with folders and search, reusable credentials, encrypted vault, master password
@@ -317,6 +352,7 @@ src/ShellDeck.App/   WPF app: MainWindow (sidebar; tabs in MainWindow.Tabs.cs), 
                      SearchIntegration (Start menu, jump list), SingleInstance (one window, --session),
                      AboutWindow, CrashReporter, WebViewCheck
   Assets/            ShellDeck.ico
+docs/screenshots/    pictures used in this README
 tools/               build-release.ps1, make-icon.py, make-notices.py,
                      make-signing-cert.ps1, trust-signing-cert.ps1, ShellDeck-signing.cer
   Terminal/          terminal.html and xterm.js assets, embedded in the .exe
