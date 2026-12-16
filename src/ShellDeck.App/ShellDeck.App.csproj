@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>ShellDeck</AssemblyName>
+    <RootNamespace>ShellDeck.App</RootNamespace>
+    <Version>1.0.0</Version>
+    <Product>ShellDeck</Product>
+    <AssemblyTitle>ShellDeck</AssemblyTitle>
+    <Description>SSH, SFTP and SCP client</Description>
+    <Authors>Ranjith A V</Authors>
+    <Company>Ranjith A V</Company>
+    <Copyright>Copyright © 2026 Ranjith A V</Copyright>
+    <ApplicationIcon>Assets\ShellDeck.ico</ApplicationIcon>
+
+    <!-- Portable single .exe: dotnet publish -c Release -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ShellDeck.Ssh\ShellDeck.Ssh.csproj" />
+    <ProjectReference Include="..\ShellDeck.Core\ShellDeck.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+  </ItemGroup>
+
+  <!-- xterm.js page and assets, served to WebView2 from inside the .exe -->
+  <ItemGroup>
+    <EmbeddedResource Include="Terminal\*" LogicalName="Terminal/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\ShellDeck.ico" />
+    <EmbeddedResource Include="..\..\THIRD-PARTY-NOTICES.txt" LogicalName="THIRD-PARTY-NOTICES.txt" />
+  </ItemGroup>
+
+</Project>

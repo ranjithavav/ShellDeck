@@ -4,6 +4,8 @@ A portable SSH, SFTP and SCP client for Windows, in the spirit of Solar-PuTTY.
 It uses its own SSH engine ([SSH.NET](https://github.com/sshnet/SSH.NET)), not PuTTY,
 with an [xterm.js](https://xtermjs.org) terminal hosted in WebView2.
 
+Open source under the [MIT licence](LICENSE). Developed by Ranjith A V.
+
 ## Status: version 1.0.0, all 7 steps done
 
 - [x] **1. Basic terminal**: connect with a password or private key, full xterm terminal, host key checks
@@ -33,10 +35,50 @@ The release script writes `dist\`:
 |---|---|
 | `ShellDeck-<version>-portable.zip` | `ShellDeck.exe`, a `data` folder (portable mode), README and licences |
 | `ShellDeck.exe` | the program on its own; keeps data in `%APPDATA%\ShellDeck` |
-| `SHA256SUMS.txt` | checksums of both |
+| `SHA256SUMS.txt` | checksums of the files |
 
-The `.exe` isn't code-signed, so the first time it runs Windows SmartScreen may say it's from an
-unknown publisher (**More info → Run anyway**). Signing needs a code-signing certificate.
+| `ShellDeck-signing.cer` | the public certificate the `.exe` is signed with |
+
+## Releases and signing
+
+Official releases are built by GitHub Actions ([release.yml](.github/workflows/release.yml)), not on a
+personal PC. Every push and pull request is built; pushing a version tag publishes a release:
+
+1. Set `<Version>` in `src/ShellDeck.App/ShellDeck.App.csproj` (the workflow refuses a tag that doesn't match).
+2. Commit, then `git tag v1.1.0` and `git push origin main v1.1.0`.
+3. The release appears under **Releases** with the zip, the exe and their checksums.
+
+Releases are signed through [SignPath Foundation](https://signpath.org/) (free for open-source projects),
+under the [code signing policy](CODE_SIGNING_POLICY.md). Until the project is approved, releases are
+published unsigned. Once it is, add these under **Settings → Secrets and variables → Actions**:
+
+| Name | Kind | Value |
+|---|---|---|
+| `SIGNPATH_API_TOKEN` | secret | API token of a SignPath CI user with submitter rights |
+| `SIGNPATH_ORGANIZATION_ID` | variable | your SignPath organization ID |
+| `SIGNPATH_PROJECT_SLUG` | variable | the SignPath project slug, such as `ShellDeck` |
+| `SIGNPATH_POLICY_SLUG` | variable | the signing policy slug, usually `release-signing` |
+
+In SignPath, the project's artifact configuration must describe a zip containing one PE file,
+`ShellDeck.exe` (GitHub wraps uploaded build files in a zip). Each signing request then waits for an
+approver to accept it in SignPath (up to an hour).
+
+### Signing on your own PC
+
+**Signing.** The release script signs `ShellDeck.exe` with a free, self-made certificate
+("Ranjith A V"), created once per PC with `tools\make-signing-cert.ps1`. Its private key can't be
+exported, so it never leaves this PC. Windows doesn't trust a self-made certificate on its own, so each PC
+where ShellDeck should show **Ranjith A V** as publisher (instead of "Unknown publisher") needs this once:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\trust-signing-cert.ps1   # Windows asks you to confirm
+```
+
+On a PC that has only the release files, use `-CertificateFile path\to\ShellDeck-signing.cer`. Only trust
+a certificate you made or got from its owner. To undo, open `certmgr.msc` and delete "Ranjith A V" from
+*Trusted Root Certification Authorities* and *Trusted Publishers*. On other people's PCs, a download still
+gets the SmartScreen warning (**More info → Run anyway**); only a certificate from a trusted
+certificate authority removes it.
 
 `tools\make-icon.py` redraws the icon and `tools\make-notices.py` rebuilds `THIRD-PARTY-NOTICES.txt`
 from the packages' own licence files (the release script runs it).
@@ -46,6 +88,12 @@ Command line (pre-fills the quick connect dialog):
 ```powershell
 ShellDeck.exe user@host[:port] [-p port] [-i C:\path\to\key]
 ```
+
+## Contributing
+
+Bug reports and pull requests are welcome. Please keep changes small and focused, explain the user-visible
+effect, and don't add network connections, telemetry or new dependencies without discussing them first in
+an issue. By contributing you agree that your contribution is released under the MIT licence.
 
 ## Using it
 
@@ -269,6 +317,7 @@ src/ShellDeck.App/   WPF app: MainWindow (sidebar; tabs in MainWindow.Tabs.cs), 
                      SearchIntegration (Start menu, jump list), SingleInstance (one window, --session),
                      AboutWindow, CrashReporter, WebViewCheck
   Assets/            ShellDeck.ico
-tools/               build-release.ps1, make-icon.py, make-notices.py
+tools/               build-release.ps1, make-icon.py, make-notices.py,
+                     make-signing-cert.ps1, trust-signing-cert.ps1, ShellDeck-signing.cer
   Terminal/          terminal.html and xterm.js assets, embedded in the .exe
 ```

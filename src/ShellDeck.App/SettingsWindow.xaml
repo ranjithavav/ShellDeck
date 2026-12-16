@@ -1,0 +1,63 @@
+<Window x:Class="ShellDeck.App.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Settings" Width="560" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize" ShowInTaskbar="False"
+        FontSize="13" Background="{DynamicResource Sd.Dialog}">
+    <Window.Resources>
+        <Style TargetType="TextBlock" x:Key="Heading">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Margin" Value="0,14,0,6" />
+        </Style>
+        <Style TargetType="TextBlock" x:Key="Label">
+            <Setter Property="Foreground" Value="{DynamicResource Sd.Text2}" />
+            <Setter Property="Margin" Value="0,8,0,4" />
+        </Style>
+    </Window.Resources>
+
+    <StackPanel Margin="20,4,20,18">
+        <TextBlock Style="{StaticResource Heading}" Text="Appearance" />
+        <TextBlock Style="{StaticResource Label}" Text="App theme" Margin="0,0,0,4" />
+        <StackPanel Orientation="Horizontal">
+            <RadioButton x:Name="SystemTheme" Content="Match Windows" GroupName="Theme" Margin="0,0,18,0" Checked="ThemeChanged" />
+            <RadioButton x:Name="LightTheme" Content="Light" GroupName="Theme" Margin="0,0,18,0" Checked="ThemeChanged" />
+            <RadioButton x:Name="DarkTheme" Content="Dark" GroupName="Theme" Checked="ThemeChanged" />
+        </StackPanel>
+
+        <Grid Margin="0,6,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="150" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="80" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Style="{StaticResource Label}" Text="Terminal colours" />
+                <ComboBox x:Name="TerminalThemeBox" SelectionChanged="TerminalChanged" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Style="{StaticResource Label}" Text="Font" />
+                <ComboBox x:Name="FontBox" IsEditable="True" LostFocus="TerminalChanged" SelectionChanged="TerminalChanged" />
+            </StackPanel>
+            <StackPanel Grid.Column="4">
+                <TextBlock Style="{StaticResource Label}" Text="Size" />
+                <ComboBox x:Name="SizeBox" IsEditable="True" LostFocus="TerminalChanged" SelectionChanged="TerminalChanged" />
+            </StackPanel>
+        </Grid>
+
+        <Border x:Name="Preview" CornerRadius="4" Padding="12,9" Margin="0,10,0,0">
+            <TextBlock x:Name="PreviewText" FontFamily="Cascadia Mono" />
+        </Border>
+
+        <TextBlock Style="{StaticResource Heading}" Text="Windows" Margin="0,20,0,6" />
+        <CheckBox x:Name="SearchBox" Content="Find saved sessions in Windows Search and the taskbar" />
+        <TextBlock x:Name="SearchHelp" Foreground="{DynamicResource Sd.Text2}" FontSize="12" TextWrapping="Wrap" Margin="24,4,0,0" />
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+            <Button Content="Cancel" IsCancel="True" Padding="16,4" Margin="0,0,8,0" />
+            <Button Content="OK" IsDefault="True" Padding="22,4" Click="OkClick" />
+        </StackPanel>
+    </StackPanel>
+</Window>

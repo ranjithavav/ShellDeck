@@ -1,0 +1,91 @@
+<Window x:Class="ShellDeck.App.SessionDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Session" Width="460" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize" ShowInTaskbar="False"
+        FontSize="13" Background="{DynamicResource Sd.Dialog}">
+    <Window.Resources>
+        <Style TargetType="TextBlock" x:Key="Label">
+            <Setter Property="Foreground" Value="{DynamicResource Sd.Text2}" />
+            <Setter Property="Margin" Value="0,10,0,3" />
+        </Style>
+        <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="Padding" Value="4,3" />
+        </Style>
+    </Window.Resources>
+
+    <StackPanel Margin="18,8,18,16">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Style="{StaticResource Label}" Text="Name" />
+                <TextBox x:Name="NameBox" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Style="{StaticResource Label}" Text="Folder" />
+                <ComboBox x:Name="FolderBox" IsEditable="True" Padding="4,3"
+                          ToolTip="Use / for subfolders, such as Production/Web. Leave empty for the top level." />
+            </StackPanel>
+        </Grid>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="80" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Style="{StaticResource Label}" Text="Host" />
+                <TextBox x:Name="HostBox" TextChanged="HostChanged" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Style="{StaticResource Label}" Text="Port" />
+                <TextBox x:Name="PortBox" Text="22" />
+            </StackPanel>
+        </Grid>
+
+        <TextBlock Style="{StaticResource Label}" Text="Login" />
+        <DockPanel>
+            <Button DockPanel.Dock="Right" Content="Manage…" Padding="10,2" Margin="6,0,0,0" Click="ManageCredentials" />
+            <ComboBox x:Name="CredentialBox" SelectionChanged="CredentialChanged" Padding="4,3" />
+        </DockPanel>
+
+        <StackPanel x:Name="UsernamePanel">
+            <TextBlock Style="{StaticResource Label}" Text="Username (the password is asked for when connecting)" />
+            <TextBox x:Name="UserBox" />
+        </StackPanel>
+
+        <TextBlock Style="{StaticResource Label}" Text="Run after connecting" />
+        <DockPanel>
+            <Button DockPanel.Dock="Right" Content="Manage…" Padding="10,2" Margin="6,0,0,0" VerticalAlignment="Top" Click="ManageScripts" />
+            <Grid>
+                <ListBox x:Name="ScriptList" MaxHeight="110" Background="{DynamicResource Sd.Surface}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <CheckBox Content="{Binding Name}" IsChecked="{Binding IsChecked}" Margin="0,1" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock x:Name="NoScripts" Foreground="{DynamicResource Sd.Text3}" Margin="8,5" TextWrapping="Wrap" IsHitTestVisible="False"
+                           Text="No scripts yet. Use Manage… to write commands that run each time this session connects." />
+            </Grid>
+        </DockPanel>
+
+        <CheckBox x:Name="LegacyBox" Content="Allow older encryption (for old routers and devices)" Margin="0,12,0,0"
+                  ToolTip="Also offer 1024-bit and SHA-1 key exchange, CBC and 3DES ciphers and SHA-1 RSA host keys. Leave off unless the server needs it." />
+
+        <TextBlock x:Name="ErrorText" Foreground="{DynamicResource Sd.Error}" TextWrapping="Wrap" Margin="0,10,0,0" Visibility="Collapsed" />
+
+        <DockPanel Margin="0,16,0,0">
+            <CheckBox x:Name="ConnectAfterSave" Content="Connect after saving" VerticalAlignment="Center" IsChecked="True" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Cancel" IsCancel="True" Padding="14,4" Margin="0,0,8,0" />
+                <Button Content="Save" IsDefault="True" Padding="14,4" Click="SaveClick" />
+            </StackPanel>
+        </DockPanel>
+    </StackPanel>
+</Window>
