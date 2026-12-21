@@ -1,4 +1,5 @@
-"""Draws ShellDeck's icon (a terminal prompt on a dark tile) and writes src/ShellDeck.App/Assets/ShellDeck.ico.
+"""Draws ShellDeck's icon (a terminal prompt on a dark tile) and writes src/ShellDeck.App/Assets/ShellDeck.ico,
+plus the Microsoft Store package logos in packaging/Images (each at the sizes Windows asks for).
 
 No libraries needed: shapes are rasterised with 4x4 supersampling and stored as PNG images inside the .ico.
 Run: python tools/make-icon.py
@@ -53,11 +54,19 @@ def sample(x, y):
     return (*(round(a + (b - a) * t) for a, b in zip(TOP, BOTTOM)), 255)
 
 
-def render(size):
+def render(size, canvas=None):
+    """PNG of the icon drawn size x size pixels, centred on a transparent canvas x canvas square."""
+    canvas = canvas or size
+    off = (canvas - size) // 2
     scale = 256 / size
     rows = []
-    for py in range(size):
+    for py in range(canvas):
         row = bytearray([0])  # PNG filter: none
+        if not off <= py < off + size:
+            rows.append(bytes(row + bytes(4 * canvas)))
+            continue
+        row += bytes(4 * off)
+        py -= off
         for px in range(size):
             r = g = b = a = 0
             for sy in range(SS):
@@ -69,8 +78,9 @@ def render(size):
                 row += bytes((round(r / a), round(g / a), round(b / a), round(a / n)))
             else:
                 row += bytes(4)
+        row += bytes(4 * (canvas - size - off))
         rows.append(bytes(row))
-    return png(size, b"".join(rows))
+    return png(canvas, b"".join(rows))
 
 
 def png(size, raw):
@@ -99,5 +109,39 @@ def main():
     print(f"wrote {path} ({len(out)} bytes, sizes {SIZES})")
 
 
+def store_logos():
+    """Logos for the MSIX package manifest, named the way Windows' resource indexer (makepri) expects."""
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    out = os.path.join(root, "packaging", "Images")
+    os.makedirs(out, exist_ok=True)
+    files = {}
+    # App list, taskbar, Start: 44 x 44 at each display scale, plus exact pixel sizes. The icon nearly fills it.
+    for scale in (100, 125, 150, 200, 400):
+        n = 44 * scale // 100
+        files[f"Square44x44Logo.scale-{scale}.png"] = (round(n * 0.92), n)
+    for t in (16, 24, 32, 48, 256):
+        files[f"Square44x44Logo.targetsize-{t}.png"] = (t, t)
+        files[f"Square44x44Logo.targetsize-{t}_altform-unplated.png"] = (t, t)
+        files[f"Square44x44Logo.targetsize-{t}_altform-lightunplated.png"] = (t, t)
+    # Start tile: the icon in the middle with room around it.
+    for scale in (100, 200):
+        n = 150 * scale // 100
+        files[f"Square150x150Logo.scale-{scale}.png"] = (round(n * 0.6), n)
+    # Store and installer.
+    for scale in (100, 200, 400):
+        n = 50 * scale // 100
+        files[f"StoreLogo.scale-{scale}.png"] = (n, n)
+    for name, (size, canvas) in files.items():
+        with open(os.path.join(out, name), "wb") as f:
+            f.write(render(size, canvas))
+    print(f"wrote {len(files)} Store logos to {out}")
+    # The 1:1 logo for the Store listing page.
+    listing = os.path.join(root, "docs", "store", "logo-300.png")
+    os.makedirs(os.path.dirname(listing), exist_ok=True)
+    with open(listing, "wb") as f:
+        f.write(render(270, 300))
+
+
 if __name__ == "__main__":
     main()
+    store_logos()

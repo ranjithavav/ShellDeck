@@ -26,8 +26,11 @@ public static class SearchIntegration
     /// <summary>Brings the Start menu folder and jump list in line with the saved sessions.</summary>
     public static void Sync(SessionStore store, bool enabled)
     {
-        var exe = Environment.ProcessPath ?? "";
-        var shortcuts = enabled
+        var exe = AppPaths.LaunchPath;
+        // A Store app's Start menu entry comes from its package; shortcuts it wrote itself would only land in
+        // its private copy of AppData, where Windows Search never looks. It keeps the jump list.
+        var shortcutsOn = enabled && !AppPaths.IsPackaged;
+        var shortcuts = shortcutsOn
             ? exe + "\n" + string.Join("\n", store.Sessions.OrderBy(s => s.Id).Select(s => $"{s.Id}|{s.Name}|{s.Host}|{s.Port}"))
             : "off";
         if (shortcuts != _shortcutSignature)
@@ -37,7 +40,7 @@ public static class SearchIntegration
             {
                 // Turned off: leave the folder alone here (it may be another ShellDeck copy's);
                 // the settings window removes it when the user switches this off.
-                if (enabled) WriteShortcuts(store, exe);
+                if (shortcutsOn) WriteShortcuts(store, exe);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or COMException)
             {
@@ -46,7 +49,7 @@ public static class SearchIntegration
             }
         }
 
-        var jump = shortcuts + "\n" + string.Join("\n", store.Sessions.Select(s => s.LastConnectedAt));
+        var jump = enabled + "\n" + shortcuts + "\n" + string.Join("\n", store.Sessions.Select(s => s.LastConnectedAt));
         if (jump != _jumpSignature)
         {
             _jumpSignature = jump;
@@ -97,7 +100,7 @@ public static class SearchIntegration
                     Description = $"{s.Host}{(s.Port == 22 ? "" : ":" + s.Port)}",
                     ApplicationPath = exe,
                     Arguments = $"--session {s.Id:D}",
-                    IconResourcePath = exe,
+                    IconResourcePath = Environment.ProcessPath,
                     CustomCategory = "Recent sessions",
                 });
             }
@@ -107,7 +110,7 @@ public static class SearchIntegration
                 Description = "Connect without saving a session",
                 ApplicationPath = exe,
                 Arguments = "--quick",
-                IconResourcePath = exe,
+                IconResourcePath = Environment.ProcessPath,
             });
         }
         try { JumpList.SetJumpList(Application.Current, list); list.Apply(); }

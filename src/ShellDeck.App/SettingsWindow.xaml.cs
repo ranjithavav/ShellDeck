@@ -30,7 +30,12 @@ public partial class SettingsWindow : Window
         SizeBox.Text = _edit.TerminalFontSize.ToString(CultureInfo.CurrentCulture);
 
         SearchBox.IsChecked = _edit.WindowsSearchEnabled;
-        SearchHelp.Text =
+        if (AppPaths.IsPackaged)
+        {
+            SearchBox.Content = "Show recent sessions in the taskbar";
+            SearchHelp.Text = "Lists recently used sessions when you right-click ShellDeck in the taskbar, so you can open one directly.";
+        }
+        else SearchHelp.Text =
             "Adds a Start menu shortcut for each saved session, so typing its name in Windows Search opens it, " +
             "and lists recent sessions when you right-click ShellDeck in the taskbar. The shortcuts show the " +
             "session name and host only; logins stay in the encrypted vault." +

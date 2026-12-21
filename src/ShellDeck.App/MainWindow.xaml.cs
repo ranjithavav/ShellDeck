@@ -326,7 +326,7 @@ public partial class MainWindow : Window, ITabHost
             Add("Remove master password…", RemoveMasterPassword);
         }
         menu.Items.Add(new Separator());
-        Add("Open data folder", () => System.Diagnostics.Process.Start("explorer.exe", AppPaths.DataDir));
+        Add("Open data folder", () => System.Diagnostics.Process.Start("explorer.exe", AppPaths.DataDirOnDisk));
         Add("About ShellDeck", () => Owned(new AboutWindow()).ShowDialog());
         menu.IsOpen = true;
     }

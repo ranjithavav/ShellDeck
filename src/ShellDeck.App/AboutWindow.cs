@@ -40,10 +40,10 @@ public sealed class AboutWindow : Window
         SetResourceReference(BackgroundProperty, "Sd.Dialog");
 
         var webView = WebViewCheck.RuntimeVersion() ?? "not installed";
-        var mode = AppPaths.IsPortable ? "portable mode" : "installed";
+        var mode = AppPaths.IsPackaged ? "Microsoft Store" : AppPaths.IsPortable ? "portable mode" : "installed";
         var details =
             $"ShellDeck {Version}, developed by {Developer}\n" +
-            $"Data folder ({mode}): {AppPaths.DataDir}\n" +
+            $"Data folder ({mode}): {AppPaths.DataDirOnDisk}\n" +
             $"WebView2 runtime: {webView}\n" +
             $"{RuntimeInformation.FrameworkDescription}, {RuntimeInformation.OSDescription}";
 
@@ -67,7 +67,7 @@ public sealed class AboutWindow : Window
         };
 
         var notices = Button("Third-party notices", () => new NoticesWindow { Owner = this }.ShowDialog());
-        var folder = Button("Open data folder", () => Process.Start("explorer.exe", AppPaths.DataDir));
+        var folder = Button("Open data folder", () => Process.Start("explorer.exe", AppPaths.DataDirOnDisk));
         var copy = Button("Copy details", () => Clipboard.SetText(details));
         var close = Button("Close", Close);
         close.IsCancel = close.IsDefault = true;

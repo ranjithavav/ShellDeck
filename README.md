@@ -124,6 +124,23 @@ Command line (pre-fills the quick connect dialog):
 ShellDeck.exe user@host[:port] [-p port] [-i C:\path\to\key]
 ```
 
+## Microsoft Store package
+
+`tools/make-msix.ps1` packages `publish/ShellDeck.exe` (from `tools/build-release.ps1 -NoPackage`) as an MSIX,
+using `packaging/AppxManifest.xml` and the logos in `packaging/Images` (made by `tools/make-icon.py`).
+Microsoft's packaging tools come from the `Microsoft.Windows.SDK.BuildTools` NuGet package, downloaded once.
+
+- **For the Store**, pass the identity from Partner Center (your app → Product management → Product identity):
+  `tools\make-msix.ps1 -IdentityName <Package/Identity/Name> -Publisher "<Package/Identity/Publisher>" -PublisherDisplayName "Ranjith A V"`.
+  The result, `dist/ShellDeck-<version>-store.msix`, is unsigned; the Store signs it.
+- **Without them**, it makes `dist/ShellDeck-<version>-test.msix`, signed with your own certificate, for
+  installing on a PC that trusts that certificate.
+
+Installed from the Store, ShellDeck keeps its data in the package's own folder (Windows removes it on
+uninstall), ignores a `data` folder, and doesn't write Start menu shortcuts (the Store adds its own entry);
+the taskbar jump list still lists recent sessions. Listing text, age-rating answers and certification notes
+are in [docs/store-listing.md](docs/store-listing.md); the privacy policy is [PRIVACY.md](PRIVACY.md).
+
 ## Contributing
 
 Bug reports and pull requests are welcome. Please keep changes small and focused, explain the user-visible
