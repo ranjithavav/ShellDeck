@@ -23,6 +23,7 @@ the Microsoft Store version removes them.
 ## Network connections
 
 ShellDeck connects only to the servers you choose, using SSH, to show their terminal and transfer files.
+To sign in, it sends the user name and password or key you saved for that server to that server only.
 What you type and the files you transfer go only to those servers, encrypted.
 
 ShellDeck displays its terminal with Microsoft Edge WebView2, a component of Windows. ShellDeck turns off
