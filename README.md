@@ -131,7 +131,7 @@ using `packaging/AppxManifest.xml` and the logos in `packaging/Images` (made by 
 Microsoft's packaging tools come from the `Microsoft.Windows.SDK.BuildTools` NuGet package, downloaded once.
 
 - **For the Store**, pass the identity from Partner Center (your app → Product management → Product identity):
-  `tools\make-msix.ps1 -IdentityName <Package/Identity/Name> -Publisher "<Package/Identity/Publisher>" -PublisherDisplayName "Ranjith A V"`.
+  `tools\make-msix.ps1 -IdentityName <Package/Identity/Name> -Publisher "<Package/Identity/Publisher>" -PublisherDisplayName "Ranjith A V" -DisplayName "<reserved name>"`.
   The result, `dist/ShellDeck-<version>-store.msix`, is unsigned; the Store signs it.
 - **Without them**, it makes `dist/ShellDeck-<version>-test.msix`, signed with your own certificate, for
   installing on a PC that trusts that certificate.

@@ -14,7 +14,7 @@
   <Identity Name="$IdentityName$" Publisher="$Publisher$" Version="$Version$" ProcessorArchitecture="x64" />
 
   <Properties>
-    <DisplayName>ShellDeck</DisplayName>
+    <DisplayName>$DisplayName$</DisplayName>
     <PublisherDisplayName>$PublisherDisplayName$</PublisherDisplayName>
     <Logo>Images\StoreLogo.png</Logo>
     <Description>Portable SSH, SFTP and SCP client for Windows with tabs, saved sessions and scripts.</Description>
@@ -31,12 +31,12 @@
   <Applications>
     <Application Id="ShellDeck" Executable="ShellDeck.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
-        DisplayName="ShellDeck"
+        DisplayName="$DisplayName$"
         Description="SSH, SFTP and SCP client"
         BackgroundColor="transparent"
         Square150x150Logo="Images\Square150x150Logo.png"
         Square44x44Logo="Images\Square44x44Logo.png">
-        <uap:DefaultTile ShortName="ShellDeck" />
+        <uap:DefaultTile ShortName="$DisplayName$" />
       </uap:VisualElements>
       <Extensions>
         <!-- "shelldeck" command: lets the taskbar jump list (and a terminal) start the app with arguments. -->

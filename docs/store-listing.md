@@ -4,7 +4,8 @@ Text to paste into Partner Center (your app → Store listings → English). Len
 
 ## Product name
 
-ShellDeck
+Shell-Deck (the name reserved in Partner Center; "ShellDeck" was taken). Pass it to the package script as
+`-DisplayName Shell-Deck`. Inside the app and on GitHub it's still called ShellDeck.
 
 ## Short description (shown at the top of the listing)
 

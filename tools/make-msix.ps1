@@ -5,7 +5,7 @@
     For the Store, pass the three values from Partner Center (your app -> Product management ->
     Product identity). The Store signs the package itself, so the Store package is left unsigned:
 
-        tools\make-msix.ps1 -IdentityName 12345RanjithAV.ShellDeck -Publisher "CN=1A2B3C4D-..." -PublisherDisplayName "Ranjith A V"
+        tools\make-msix.ps1 -IdentityName 12345RanjithAV.ShellDeck -Publisher "CN=1A2B3C4D-..." -PublisherDisplayName "Ranjith A V" -DisplayName Shell-Deck
 
     Without them it builds a test package with the publisher "CN=Ranjith A V" and signs it with the
     certificate from tools\make-signing-cert.ps1, for installing on this PC (see the README).
@@ -17,6 +17,8 @@ param(
     [string]$IdentityName = 'RanjithAV.ShellDeck',
     [string]$Publisher = 'CN=Ranjith A V',
     [string]$PublisherDisplayName = 'Ranjith A V',
+    # The app's name in the Store, Start menu and Settings: it must be a name reserved in Partner Center.
+    [string]$DisplayName = 'ShellDeck',
     [string]$Exe = 'publish\ShellDeck.exe'
 )
 $ErrorActionPreference = 'Stop'
@@ -62,6 +64,7 @@ $manifest = (Get-Content 'packaging\AppxManifest.xml' -Raw).
     Replace('$IdentityName$', $IdentityName).
     Replace('$Publisher$', [Security.SecurityElement]::Escape($Publisher)).
     Replace('$PublisherDisplayName$', [Security.SecurityElement]::Escape($PublisherDisplayName)).
+    Replace('$DisplayName$', [Security.SecurityElement]::Escape($DisplayName)).
     Replace('$Version$', $packageVersion)
 [IO.File]::WriteAllText((Join-Path $stage 'AppxManifest.xml'), $manifest, (New-Object Text.UTF8Encoding $false))
 
