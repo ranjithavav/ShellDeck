@@ -8,7 +8,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>ShellDeck</AssemblyName>
     <RootNamespace>ShellDeck.App</RootNamespace>
-    <Version>1.0.1</Version>
+    <Version>1.0.2</Version>
     <Product>ShellDeck</Product>
     <AssemblyTitle>ShellDeck</AssemblyTitle>
     <Description>SSH, SFTP and SCP client</Description>
@@ -34,7 +34,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" />
   </ItemGroup>
 
   <!-- xterm.js page and assets, served to WebView2 from inside the .exe -->

@@ -76,7 +76,7 @@ THE SOFTWARE.
 
 
 ==============================================================================
-Microsoft.Web.WebView2 1.0.4402.50 (hosts the terminal)
+Microsoft.Web.WebView2 1.0.4443.33 (hosts the terminal)
 ==============================================================================
 
 Copyright (C) Microsoft Corporation. All rights reserved.
