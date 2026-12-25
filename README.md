@@ -37,7 +37,7 @@ Needs 64-bit Windows 10 or 11. Terminals use the Microsoft Edge WebView2 Runtime
 most Windows 10 PCs already have. `SHA256SUMS.txt` lists checksums to verify a download
 (`Get-FileHash ShellDeck.exe`).
 
-Releases aren't code-signed yet (signing through SignPath Foundation is planned), so Windows SmartScreen may
+Releases on GitHub aren't code-signed, so Windows SmartScreen may
 warn that the publisher is unknown: choose **More info → Run anyway**. To update, close ShellDeck and replace
 `ShellDeck.exe` with the new one; your sessions and settings are kept.
 
@@ -103,23 +103,6 @@ winget versions are submitted separately.
 
 `tools\test.ps1` runs just the tests (`tests/`): logins, shell, SFTP and SCP against a throwaway SSH server on
 this PC, the vault, and the terminal page.
-
-### Signing
-
-Releases are signed through [SignPath Foundation](https://signpath.org/) (free for open-source projects),
-under the [code signing policy](CODE_SIGNING_POLICY.md). Until the project is approved, releases are
-published unsigned. Once it is, add these under **Settings → Secrets and variables → Actions**:
-
-| Name | Kind | Value |
-|---|---|---|
-| `SIGNPATH_API_TOKEN` | secret | API token of a SignPath CI user with submitter rights |
-| `SIGNPATH_ORGANIZATION_ID` | variable | your SignPath organization ID |
-| `SIGNPATH_PROJECT_SLUG` | variable | the SignPath project slug, such as `ShellDeck` |
-| `SIGNPATH_POLICY_SLUG` | variable | the signing policy slug, usually `release-signing` |
-
-In SignPath, the project's artifact configuration must describe a zip containing one PE file,
-`ShellDeck.exe` (GitHub wraps uploaded build files in a zip). Each signing request then waits for an
-approver to accept it in SignPath (up to an hour).
 
 ### Signing on your own PC
 

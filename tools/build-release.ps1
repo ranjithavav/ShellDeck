@@ -9,15 +9,14 @@
     Signs ShellDeck.exe when tools\make-signing-cert.ps1 has created a signing certificate on this PC.
     Options:
       -NoPackage          build (and sign locally, if possible) into publish\ only
-      -SignedExe <path>   skip building: package an exe that was signed elsewhere (the GitHub release workflow
-                          passes the one SignPath signed)
+      -Exe <path>         skip building: package this exe (the GitHub release workflow passes the one it built)
       -NoLocalSign        don't sign with this PC's self-made certificate
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File tools\build-release.ps1
 #>
 param(
     [switch]$NoPackage,
-    [string]$SignedExe,
+    [string]$Exe,
     [switch]$NoLocalSign
 )
 $ErrorActionPreference = 'Stop'
@@ -32,8 +31,8 @@ Write-Host "ShellDeck $version"
 $publish = Join-Path $root 'publish'
 $cert = $null
 
-if ($SignedExe) {
-    $exe = (Resolve-Path $SignedExe).Path
+if ($Exe) {
+    $exe = (Resolve-Path $Exe).Path
 } else {
     # The .NET SDK may be installed per-user without being on PATH.
     if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) {

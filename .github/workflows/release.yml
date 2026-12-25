@@ -1,7 +1,6 @@
 # Builds ShellDeck on every push and pull request.
 # Pushing a version tag (git tag v1.0.0 && git push origin v1.0.0) also publishes a GitHub release.
-# Once SignPath is set up (see CODE_SIGNING_POLICY.md and the README), the release .exe is signed by
-# SignPath Foundation; until then the release is published unsigned.
+# Releases are not code-signed.
 name: Build and release
 
 on:
@@ -17,8 +16,6 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
-    outputs:
-      artifact-id: ${{ steps.upload.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v7
 
@@ -41,11 +38,10 @@ jobs:
           $v = (Get-Item publish/ShellDeck.exe).VersionInfo.ProductVersion -replace '\+.*$', ''
           if ("v$v" -ne '${{ github.ref_name }}') { throw "The project says version $v but the tag is ${{ github.ref_name }}. Update <Version> in ShellDeck.App.csproj." }
 
-      - name: Keep the unsigned build
-        id: upload
+      - name: Keep the build
         uses: actions/upload-artifact@v7
         with:
-          name: ShellDeck-unsigned
+          name: ShellDeck
           path: publish/ShellDeck.exe
           if-no-files-found: error
 
@@ -68,37 +64,19 @@ jobs:
     runs-on: windows-latest
     permissions:
       contents: write   # to create the GitHub release
-      actions: read     # lets SignPath fetch the build artifact
+      actions: read     # to fetch the build
     steps:
       - uses: actions/checkout@v7
 
-      # Set these in the repository's Settings -> Secrets and variables -> Actions once SignPath approves the
-      # project: secret SIGNPATH_API_TOKEN; variables SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG,
-      # SIGNPATH_POLICY_SLUG (usually "release-signing"). Check SignPath's documentation for the current
-      # version of this action and its inputs.
-      - name: Sign with SignPath
-        if: vars.SIGNPATH_ORGANIZATION_ID != ''
-        uses: signpath/github-action-submit-signing-request@v2
-        with:
-          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
-          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
-          github-artifact-id: ${{ needs.build.outputs.artifact-id }}
-          wait-for-completion: true
-          wait-for-completion-timeout-in-seconds: 3600   # time for you to approve the request
-          output-artifact-directory: signed
-
-      - name: Use the unsigned build (SignPath not set up yet)
-        if: vars.SIGNPATH_ORGANIZATION_ID == ''
+      - name: Get the build
         uses: actions/download-artifact@v8
         with:
-          name: ShellDeck-unsigned
-          path: signed
+          name: ShellDeck
+          path: build
 
       - name: Package
         shell: pwsh
-        run: ./tools/build-release.ps1 -SignedExe signed/ShellDeck.exe
+        run: ./tools/build-release.ps1 -Exe build/ShellDeck.exe
 
       - name: Publish the GitHub release
         shell: pwsh
