@@ -3,6 +3,7 @@
 Reads the license files from the local NuGet cache (restore the solution first).
 Run: python tools/make-notices.py
 """
+import json
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -44,21 +45,33 @@ def pkg(name, version, *file):
     return read(NUGET, name, version, *file)
 
 
+def used(name):
+    """The version of a package the app is built with, from the restored project."""
+    with open(os.path.join(ROOT, "src", "ShellDeck.App", "obj", "project.assets.json"), encoding="utf-8-sig") as f:
+        for lib in json.load(f)["libraries"]:
+            if lib.lower().startswith(name.lower() + "/"):
+                return lib.split("/")[1]
+    raise SystemExit(f"{name} is not used by ShellDeck.App: update SECTIONS in make-notices.py")
+
+
 RUNTIME = newest("microsoft.netcore.app.runtime.win-x64")
+SSHNET, BOUNCY = used("SSH.NET"), used("BouncyCastle.Cryptography")
+WEBVIEW, LOGGING = used("Microsoft.Web.WebView2"), used("Microsoft.Extensions.Logging.Abstractions")
+XTERM = json.loads(read(ROOT, "tools", "xterm-version.json"))["@xterm/xterm"]
 
 
 SECTIONS = [
-    ("SSH.NET 2026.0.1 (SSH, SFTP and SCP engine) - https://github.com/sshnet/SSH.NET",
+    (f"SSH.NET {SSHNET} (SSH, SFTP and SCP engine) - https://github.com/sshnet/SSH.NET",
      "MIT License\n\nCopyright (c) Renci 2010-2026, and the SSH.NET contributors\n\n" + MIT),
-    ("BouncyCastle.Cryptography 2.7.0 (used by SSH.NET) - https://www.bouncycastle.org",
-     pkg("bouncycastle.cryptography", "2.7.0", "LICENSE.md")),
-    ("xterm.js and addon-fit (terminal display) - https://github.com/xtermjs/xterm.js",
+    (f"BouncyCastle.Cryptography {BOUNCY} (used by SSH.NET) - https://www.bouncycastle.org",
+     pkg("bouncycastle.cryptography", BOUNCY, "LICENSE.md")),
+    (f"xterm.js {XTERM} and addon-fit (terminal display) - https://github.com/xtermjs/xterm.js",
      read(ROOT, "src", "ShellDeck.App", "Terminal", "LICENSE")),
-    ("Microsoft.Web.WebView2 1.0.4402.50 (hosts the terminal)",
-     pkg("microsoft.web.webview2", "1.0.4402.50", "LICENSE.txt") + "\n\n" +
-     pkg("microsoft.web.webview2", "1.0.4402.50", "NOTICE.txt")),
+    (f"Microsoft.Web.WebView2 {WEBVIEW} (hosts the terminal)",
+     pkg("microsoft.web.webview2", WEBVIEW, "LICENSE.txt") + "\n\n" +
+     pkg("microsoft.web.webview2", WEBVIEW, "NOTICE.txt")),
     ("Microsoft.Extensions.Logging.Abstractions and DependencyInjection.Abstractions (used by SSH.NET)",
-     pkg("microsoft.extensions.logging.abstractions", "8.0.3", "LICENSE.TXT")),
+     pkg("microsoft.extensions.logging.abstractions", LOGGING, "LICENSE.TXT")),
     (f".NET runtime {RUNTIME} and Windows Desktop (WPF) runtime, included in the self-contained .exe",
      pkg("microsoft.netcore.app.runtime.win-x64", RUNTIME, "LICENSE.TXT") + "\n\n" +
      "The .NET runtime includes third-party components under the following notices:\n\n" +

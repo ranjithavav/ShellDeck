@@ -83,6 +83,29 @@ personal PC. Every push and pull request is built; pushing a version tag publish
 2. Commit, then `git tag v1.1.0` and `git push origin main v1.1.0`.
 3. The release appears under **Releases** with the zip, the exe and their checksums.
 
+### Updating packages and releasing in one go
+
+`tools\update-and-release.ps1` does all of the above by itself: it updates the NuGet packages, xterm.js and the
+.NET SDK, checks for known vulnerabilities, builds, runs the tests, raises the version, pushes to `main`, and
+once GitHub's build passes, pushes the tag that publishes the release. It needs Git, Node.js, Python and a
+signed-in [GitHub CLI](https://cli.github.com). If nothing is new it does nothing; if a check fails, nothing is
+published.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\update-and-release.ps1 -DryRun   # try it: publishes nothing
+powershell -ExecutionPolicy Bypass -File tools\update-and-release.ps1           # update and publish
+```
+
+`-Force` releases your own changes when no package is new, `-Version 1.1.0` picks the version, and
+`-IncludeMajor` takes new major versions, which are otherwise only listed. Run it after each monthly .NET
+update (the second Tuesday), since the .NET runtime is built into `ShellDeck.exe`. The Microsoft Store and
+winget versions are submitted separately.
+
+`tools\test.ps1` runs just the tests (`tests/`): logins, shell, SFTP and SCP against a throwaway SSH server on
+this PC, the vault, and the terminal page.
+
+### Signing
+
 Releases are signed through [SignPath Foundation](https://signpath.org/) (free for open-source projects),
 under the [code signing policy](CODE_SIGNING_POLICY.md). Until the project is approved, releases are
 published unsigned. Once it is, add these under **Settings → Secrets and variables → Actions**:
@@ -370,7 +393,8 @@ src/ShellDeck.App/   WPF app: MainWindow (sidebar; tabs in MainWindow.Tabs.cs), 
                      AboutWindow, CrashReporter, WebViewCheck
   Assets/            ShellDeck.ico
 docs/screenshots/    pictures used in this README
-tools/               build-release.ps1, make-icon.py, make-notices.py,
+tests/               SmokeTests and the throwaway ssh-server they use
+tools/               update-and-release.ps1, test.ps1, build-release.ps1, make-icon.py, make-notices.py,
                      make-signing-cert.ps1, trust-signing-cert.ps1, ShellDeck-signing.cer
   Terminal/          terminal.html and xterm.js assets, embedded in the .exe
 ```

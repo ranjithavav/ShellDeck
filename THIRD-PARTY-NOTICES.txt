@@ -49,7 +49,7 @@ OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWA
 
 
 ==============================================================================
-xterm.js and addon-fit (terminal display) - https://github.com/xtermjs/xterm.js
+xterm.js 6.0.0 and addon-fit (terminal display) - https://github.com/xtermjs/xterm.js
 ==============================================================================
 
 Copyright (c) 2017-2019, The xterm.js authors (https://github.com/xtermjs/xterm.js)
