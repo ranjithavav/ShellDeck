@@ -1,0 +1,9 @@
+{
+  "name": "shelldeck-test-ssh-server",
+  "private": true,
+  "description": "Throwaway SSH server for ShellDeck's tests. Listens on 127.0.0.1 only.",
+  "license": "MIT",
+  "dependencies": {
+    "ssh2": "^1.17.0"
+  }
+}

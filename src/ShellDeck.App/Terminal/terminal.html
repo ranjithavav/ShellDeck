@@ -1,0 +1,128 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="xterm.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #1b1b1b; overflow: hidden; }
+  #term { position: absolute; inset: 6px 4px 4px 8px; }
+  .xterm-viewport::-webkit-scrollbar { width: 10px; }
+  .xterm-viewport::-webkit-scrollbar-thumb { background: #3a3a3a; border-radius: 5px; }
+</style>
+<style id="thumb"></style>
+</head>
+<body>
+<div id="term"></div>
+<script src="xterm.js"></script>
+<script src="addon-fit.js"></script>
+<script>
+  const host = window.chrome.webview;
+  const post = m => host.postMessage(m);
+
+  const term = new Terminal({
+    cursorBlink: true,
+    fontFamily: '"Cascadia Mono", Consolas, "Courier New", monospace',
+    fontSize: 14,
+    scrollback: 10000,
+    rightClickSelectsWord: false,
+    theme: {
+      background: '#1b1b1b', foreground: '#d6d6d6', cursor: '#d6d6d6',
+      selectionBackground: '#3d5a80',
+      black: '#1b1b1b', red: '#e06c6c', green: '#5dcaa5', yellow: '#e5c07b',
+      blue: '#7aa2d6', magenta: '#c678dd', cyan: '#56b6c2', white: '#d6d6d6',
+      brightBlack: '#6b6b6b', brightRed: '#ff8080', brightGreen: '#7ee0bd', brightYellow: '#f0d090',
+      brightBlue: '#9cbcf0', brightMagenta: '#d89cf0', brightCyan: '#7fd3dd', brightWhite: '#ffffff'
+    }
+  });
+  // Colours and font chosen in ShellDeck's settings.
+  function applyOptions(m) {
+    term.options.theme = m.theme;
+    term.options.fontFamily = `"${m.font}", "Cascadia Mono", Consolas, "Courier New", monospace`;
+    term.options.fontSize = m.size;
+    document.body.style.background = m.theme.background;
+    const thumb = document.getElementById('thumb');
+    thumb.textContent = `.xterm-viewport::-webkit-scrollbar-thumb { background: ${m.dark ? '#ffffff2e' : '#0000002e'}; }`;
+    try { fit.fit(); } catch { }
+  }
+
+  const fit = new FitAddon.FitAddon();
+  term.loadAddon(fit);
+  const el = document.getElementById('term');
+  term.open(el);
+  fit.fit();
+
+  term.onData(d => post({ t: 'data', d }));
+  term.onBinary(d => post({ t: 'bin', d }));
+  term.onResize(({ cols, rows }) => post({ t: 'resize', cols, rows }));
+  new ResizeObserver(() => { try { fit.fit(); } catch { } }).observe(el);
+
+  async function copySelection() {
+    const s = term.getSelection();
+    if (s) { await navigator.clipboard.writeText(s); term.clearSelection(); }
+    return !!s;
+  }
+  async function pasteClipboard() {
+    const text = await navigator.clipboard.readText();
+    if (!text) return;
+    // Several lines would run one by one as they arrive: ShellDeck asks first (unless the
+    // program turned on bracketed paste, which keeps pasted text from running by itself).
+    if (/[\r\n]/.test(text.replace(/[\r\n]+$/, '')) && !term.modes.bracketedPasteMode) post({ t: 'paste-confirm', d: text });
+    else term.paste(text);
+  }
+
+  // App shortcuts. Plain Ctrl+letter keys (Ctrl+C, Ctrl+W, ...) always go to the server.
+  //   Ctrl+Shift+C / V      copy / paste
+  //   Ctrl+Shift+T or N     new tab (quick connect)
+  //   Ctrl+Shift+W          close tab
+  //   Ctrl+Shift+D          duplicate tab
+  //   Ctrl+Tab / +Shift     next / previous tab
+  //   Alt+1..9              go to tab 1..9 (9 = last)
+  const shortcuts = {
+    'ctrl+shift+KeyT': 'new-connection', 'ctrl+shift+KeyN': 'new-connection',
+    'ctrl+shift+KeyW': 'close-tab', 'ctrl+shift+KeyD': 'duplicate-tab', 'ctrl+shift+KeyF': 'toggle-files', 'ctrl+shift+KeyP': 'command-palette',
+    'ctrl+Tab': 'next-tab', 'ctrl+shift+Tab': 'prev-tab',
+  };
+  term.attachCustomKeyEventHandler(e => {
+    const combo = (e.ctrlKey ? 'ctrl+' : '') + (e.altKey ? 'alt+' : '') + (e.shiftKey ? 'shift+' : '') + e.code;
+    let cmd = shortcuts[combo];
+    if (!cmd && e.altKey && !e.ctrlKey && !e.shiftKey && /^Digit[1-9]$/.test(e.code)) cmd = 'tab-' + e.code.slice(5);
+    const copyPaste = combo === 'ctrl+shift+KeyC' || combo === 'ctrl+shift+KeyV';
+    if (!cmd && !copyPaste) return true;
+    e.preventDefault();
+    if (e.type === 'keydown') {
+      if (combo === 'ctrl+shift+KeyC') copySelection();
+      else if (combo === 'ctrl+shift+KeyV') pasteClipboard();
+      else post({ t: 'cmd', c: cmd });
+    }
+    return false;
+  });
+
+  // PuTTY-style right click: copy the selection if there is one, otherwise paste.
+  el.addEventListener('contextmenu', async e => {
+    e.preventDefault();
+    if (!(await copySelection())) await pasteClipboard();
+  });
+
+  host.addEventListener('message', e => {
+    const m = e.data;
+    switch (m.t) {
+      case 'out': {
+        const b = atob(m.d);
+        const u = new Uint8Array(b.length);
+        for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+        term.write(u);
+        break;
+      }
+      case 'text': term.write(m.d); break;
+      case 'reset': term.reset(); break;
+      case 'focus': term.focus(); break;
+      case 'options': applyOptions(m); break;
+      case 'paste': term.paste(m.d); break;
+    }
+  });
+
+  post({ t: 'ready', cols: term.cols, rows: term.rows });
+  term.focus();
+</script>
+</body>
+</html>
