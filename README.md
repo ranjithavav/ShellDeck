@@ -8,6 +8,9 @@ Open source under the [MIT licence](LICENSE). Developed by Ranjith A V.
 
 ![ShellDeck: saved sessions in folders, and a terminal where a saved health-check script ran after connecting](docs/screenshots/terminal-dark.png)
 
+## Install from Windows Store
+[Shell-Deck](https://apps.microsoft.com/detail/9N8XXXV74DSM?hl=en-us&gl=IN&ocid=pdpshare)
+
 ## Features
 
 - **Tabs**: one connection per tab, automatic reconnect, keyboard shortcuts.
