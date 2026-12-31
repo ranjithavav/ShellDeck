@@ -12,6 +12,7 @@ namespace ShellDeck.App;
 /// <summary>Tabs: opening, switching, closing and reordering connections.</summary>
 public partial class MainWindow
 {
+    private static readonly string AppTitle = $"ShellDeck v{AboutWindow.Version}";
     private static readonly Brush Green = new SolidColorBrush(Color.FromRgb(0x1D, 0x9E, 0x75));
     private static readonly Brush Amber = new SolidColorBrush(Color.FromRgb(0xBA, 0x75, 0x17));
     private static readonly Brush Gray = new SolidColorBrush(Color.FromRgb(0x88, 0x87, 0x80));
@@ -317,7 +318,7 @@ public partial class MainWindow
         NoTabs.Visibility = tab is null ? Visibility.Visible : Visibility.Collapsed;
         if (tab is null)
         {
-            Title = "ShellDeck";
+            Title = AppTitle;
             TitleText.Text = _tabs.Count == 0 ? "No open connections" : "";
             StatusDot.Fill = Gray;
             StatusText.Text = "Ready";
@@ -329,7 +330,7 @@ public partial class MainWindow
             return;
         }
 
-        Title = $"{tab.Title} — ShellDeck";
+        Title = $"{tab.Title} — {AppTitle}";
         TitleText.Text = tab.Title == tab.Options.Display ? tab.Title : $"{tab.Title}  ·  {tab.Options.Display}";
         StatusText.Text = tab.StatusText;
         StatusDot.Fill = tab.State switch

@@ -1,0 +1,7 @@
+# Build output and intermediate files
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+publish/
+dist/

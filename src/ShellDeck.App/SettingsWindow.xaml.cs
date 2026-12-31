@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Windows.Markup;
 using System.Windows.Media;
 
 namespace ShellDeck.App;
@@ -24,7 +25,7 @@ public partial class SettingsWindow : Window
         TerminalThemeBox.ItemsSource = TerminalThemes.All.Select(t => t.Name).Prepend(AppSettings.MatchApp).ToList();
         TerminalThemeBox.SelectedItem = _edit.TerminalTheme;
         if (TerminalThemeBox.SelectedItem is null) TerminalThemeBox.SelectedIndex = 1;
-        FontBox.ItemsSource = new[] { "Cascadia Mono", "Cascadia Code", "Consolas", "Lucida Console", "Courier New" };
+        FontBox.ItemsSource = GetTerminalFonts();
         FontBox.Text = _edit.TerminalFont;
         SizeBox.ItemsSource = new[] { 10, 11, 12, 13, 14, 15, 16, 18, 20, 24 };
         SizeBox.Text = _edit.TerminalFontSize.ToString(CultureInfo.CurrentCulture);
@@ -112,5 +113,46 @@ public partial class SettingsWindow : Window
             catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException) { }
         }
         DialogResult = true;
+    }
+
+    private static List<string> GetTerminalFonts()
+    {
+        var enUs = XmlLanguage.GetLanguage("en-US");
+        var fonts = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var family in Fonts.SystemFontFamilies)
+        {
+            var name = family.FamilyNames.TryGetValue(enUs, out var en) ? en : family.Source;
+            if (string.IsNullOrWhiteSpace(name) || name.StartsWith('@')) continue;
+            if (IsFixedWidth(family)) fonts.Add(name);
+        }
+
+        if (fonts.Count == 0)
+            return ["Cascadia Mono", "Cascadia Code", "Consolas", "Lucida Console", "Courier New"];
+
+        return [.. fonts.OrderBy(f => f, StringComparer.OrdinalIgnoreCase)];
+    }
+
+    /// <summary>True when a font's regular face covers printable ASCII at a single fixed advance width.</summary>
+    private static bool IsFixedWidth(FontFamily family)
+    {
+        var typeface = new Typeface(family, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+        if (!typeface.TryGetGlyphTypeface(out var glyph) || glyph.Symbol)
+            return false;
+
+        double? expected = null;
+        for (var ch = 0x20; ch <= 0x7E; ch++)
+        {
+            if (!glyph.CharacterToGlyphMap.TryGetValue(ch, out var index) ||
+                !glyph.AdvanceWidths.TryGetValue(index, out var width) ||
+                width <= 0)
+                return false;
+
+            if (expected is null)
+                expected = width;
+            else if (Math.Abs(width - expected.Value) > 0.001)
+                return false;
+        }
+        return expected is > 0;
     }
 }

@@ -74,7 +74,8 @@ public static class Theme
             AppTheme.Light => false,
             _ => SystemUsesDark(),
         };
-        app.ThemeMode = IsDark ? ThemeMode.Dark : ThemeMode.Light;
+        var mode = IsDark ? ThemeMode.Dark : ThemeMode.Light;
+        if (app.ThemeMode != mode) app.ThemeMode = mode;
 
         foreach (var (name, (light, dark)) in Palette)
             Set(name, (Color)ColorConverter.ConvertFromString(IsDark ? dark : light));

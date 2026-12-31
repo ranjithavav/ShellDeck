@@ -31,7 +31,7 @@ public sealed class AboutWindow : Window
     public AboutWindow()
     {
         Title = "About ShellDeck";
-        Width = 460;
+        Width = 500;
         SizeToContent = SizeToContent.Height;
         ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;

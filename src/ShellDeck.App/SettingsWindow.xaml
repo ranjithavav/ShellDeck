@@ -29,7 +29,7 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="12" />
-                <ColumnDefinition Width="150" />
+                <ColumnDefinition Width="190" />
                 <ColumnDefinition Width="12" />
                 <ColumnDefinition Width="80" />
             </Grid.ColumnDefinitions>
