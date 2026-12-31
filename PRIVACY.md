@@ -1,6 +1,6 @@
 # ShellDeck privacy policy
 
-*Last updated: 21 December 2026*
+*Last updated: 31 December 2026*
 
 ShellDeck is a free, open-source SSH, SFTP and SCP client for Windows, developed by Ranjith A V.
 
